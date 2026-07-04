@@ -1,0 +1,122 @@
+[
+  {
+    "brand_slug": "apple",
+    "brand_name": "Apple",
+    "country": "USA",
+    "slug": "apple-iphone-15-pro",
+    "name": "iPhone 15 Pro",
+    "category": "phone",
+    "released_on": "2023-09-22",
+    "image_url": "https://example.com/iphone15pro.jpg",
+    "summary": "Titanium chassis, USB-C, A17 Pro chip.",
+    "specs": {
+      "chipset": "Apple A17 Pro",
+      "display": "6.1\" Super Retina XDR OLED 120Hz",
+      "ram_gb": 8,
+      "storage_gb": 256,
+      "main_camera_mp": 48,
+      "ultrawide_camera_mp": 12,
+      "telephoto_camera_mp": 12,
+      "battery_mah": 3274,
+      "charging_w": 20,
+      "weight_g": 187,
+      "ip_rating": "IP68"
+    }
+  },
+  {
+    "brand_slug": "samsung",
+    "brand_name": "Samsung",
+    "country": "South Korea",
+    "slug": "samsung-galaxy-s24-ultra",
+    "name": "Galaxy S24 Ultra",
+    "category": "phone",
+    "released_on": "2024-01-24",
+    "image_url": "https://example.com/s24u.jpg",
+    "summary": "Snapdragon 8 Gen 3, 200 MP main, built-in S Pen.",
+    "specs": {
+      "chipset": "Snapdragon 8 Gen 3",
+      "display": "6.8\" Dynamic AMOLED 2X 120Hz",
+      "ram_gb": 12,
+      "storage_gb": 512,
+      "main_camera_mp": 200,
+      "ultrawide_camera_mp": 12,
+      "telephoto_camera_mp": 50,
+      "battery_mah": 5000,
+      "charging_w": 45,
+      "weight_g": 232,
+      "ip_rating": "IP68"
+    }
+  },
+  {
+    "brand_slug": "google",
+    "brand_name": "Google",
+    "country": "USA",
+    "slug": "google-pixel-8-pro",
+    "name": "Pixel 8 Pro",
+    "category": "phone",
+    "released_on": "2023-10-12",
+    "image_url": "https://example.com/pixel8pro.jpg",
+    "summary": "Tensor G3, polished AI features, 7 years of OS updates.",
+    "specs": {
+      "chipset": "Google Tensor G3",
+      "display": "6.7\" LTPO OLED 120Hz",
+      "ram_gb": 12,
+      "storage_gb": 256,
+      "main_camera_mp": 50,
+      "ultrawide_camera_mp": 48,
+      "telephoto_camera_mp": 48,
+      "battery_mah": 5050,
+      "charging_w": 30,
+      "weight_g": 213,
+      "ip_rating": "IP68"
+    }
+  },
+  {
+    "brand_slug": "xiaomi",
+    "brand_name": "Xiaomi",
+    "country": "China",
+    "slug": "xiaomi-14-pro",
+    "name": "Xiaomi 14 Pro",
+    "category": "phone",
+    "released_on": "2024-02-25",
+    "image_url": "https://example.com/14pro.jpg",
+    "summary": "Snapdragon 8 Gen 3, 1-inch main camera sensor.",
+    "specs": {
+      "chipset": "Snapdragon 8 Gen 3",
+      "display": "6.73\" LTPO AMOLED 120Hz",
+      "ram_gb": 12,
+      "storage_gb": 512,
+      "main_camera_mp": 50,
+      "ultrawide_camera_mp": 50,
+      "telephoto_camera_mp": 50,
+      "battery_mah": 4880,
+      "charging_w": 120,
+      "weight_g": 223,
+      "ip_rating": "IP68"
+    }
+  },
+  {
+    "brand_slug": "oneplus",
+    "brand_name": "OnePlus",
+    "country": "China",
+    "slug": "oneplus-12",
+    "name": "OnePlus 12",
+    "category": "phone",
+    "released_on": "2024-01-23",
+    "image_url": "https://example.com/op12.jpg",
+    "summary": "Hasselblad cameras, 100W wired charging.",
+    "specs": {
+      "chipset": "Snapdragon 8 Gen 3",
+      "display": "6.82\" LTPO AMOLED 120Hz",
+      "ram_gb": 16,
+      "storage_gb": 512,
+      "main_camera_mp": 50,
+      "ultrawide_camera_mp": 48,
+      "telephoto_camera_mp": 64,
+      "battery_mah": 5400,
+      "charging_w": 100,
+      "weight_g": 220,
+      "ip_rating": "IP65"
+    }
+  }
+]

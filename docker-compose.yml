@@ -1,0 +1,122 @@
+services:
+  # ==========================
+  # PostgreSQL
+  # ==========================
+  db:
+    image: postgres:16-alpine
+    container_name: mobile_diff_db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mobile_diff}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres123}
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-mobile_diff}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - appnet
+
+  # ==========================
+  # Redis
+  # ==========================
+  redis:
+    image: redis:7-alpine
+    container_name: mobile_diff_redis
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+      - appnet
+
+  # ==========================
+  # Django
+  # ==========================
+  django:
+    build:
+      context: ./backend-django
+      dockerfile: Dockerfile
+
+    container_name: mobile_diff_django
+
+    command: >
+      sh -c "
+      until nc -z db 5432; do echo 'waiting for db...'; sleep 1; done;
+      python manage.py migrate --noinput &&
+      python manage.py runserver 0.0.0.0:8000
+      "
+
+    volumes:
+      - ./backend-django:/app
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      SEED: "1"
+      DJANGO_INTERNAL_URL: http://django:8000
+
+    env_file:
+      - .env
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - appnet
+
+  # ==========================
+  # FastAPI
+  # ==========================
+  fastapi:
+    build:
+      context: ./backend-fastapi
+      dockerfile: Dockerfile
+
+    container_name: mobile_diff_fastapi
+
+    command: uvicorn app:app --host 0.0.0.0 --port 8001
+
+    ports:
+      - "8001:8001"
+
+    environment:
+      DJANGO_INTERNAL_URL: http://django:8000
+
+    env_file:
+      - .env
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - appnet
+
+volumes:
+  pgdata:
+
+networks:
+  appnet:
+    driver: bridge

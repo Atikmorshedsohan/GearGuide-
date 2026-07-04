@@ -1,0 +1,131 @@
+Docker Project Run Guide
+
+1.  Open a terminal and go to the project root (where docker-compose.yml
+    is located):
+
+    cd path/to/mobile-difference
+
+2.  Verify Docker:
+
+    docker –version docker compose version
+
+3.  Build the images (first time or after changing
+    Dockerfiles/requirements):
+
+    docker compose build
+
+    To rebuild from scratch:
+
+    docker compose build –no-cache
+
+4.  Start all services:
+
+    docker compose up
+
+    Or run in the background:
+
+    docker compose up -d
+
+5.  Check running containers:
+
+    docker compose ps
+
+6.  View logs:
+
+    docker compose logs -f
+
+    Django only:
+
+    docker compose logs django
+
+    FastAPI only:
+
+    docker compose logs fastapi
+
+    Database only:
+
+    docker compose logs db
+
+7.  Enter the Django container:
+
+    docker compose exec django sh
+
+8.  Run Django commands:
+
+    python manage.py makemigrations python manage.py migrate python
+    manage.py createsuperuser python manage.py shell
+
+    Exit:
+
+    exit
+
+9.  Enter the FastAPI container:
+
+    docker compose exec fastapi sh
+
+10. Connect to PostgreSQL:
+
+    docker compose exec db psql -U postgres -d mobile_diff
+
+    List tables:
+
+    Exit:
+
+11. Stop the project:
+
+    docker compose down
+
+12. Remove containers and database volume:
+
+    docker compose down -v
+
+13. Start fresh:
+
+    docker compose down -v docker compose build docker compose up
+
+14. Check installed Python packages:
+
+    docker compose exec django pip list docker compose exec fastapi pip
+    list
+
+15. Test the database connection:
+
+    docker compose exec django python manage.py shell
+
+    Then:
+
+    from apps.devices.models import Device Device.objects.count()
+
+16. Open in your browser:
+
+    Django: http://localhost:8000
+
+    Django Admin: http://localhost:8000/admin
+
+    FastAPI: http://localhost:8001
+
+    FastAPI Docs: http://localhost:8001/docs
+
+Common Issues
+
+-   “could not translate host name ‘db’”
+
+    Cause: Running Django locally with: python manage.py runserver
+
+    Fix: Use: docker compose up
+
+    or set DB_HOST=localhost when running outside Docker.
+
+-   “relation … does not exist”
+
+    Run: docker compose exec django python manage.py makemigrations
+    docker compose exec django python manage.py migrate
+
+Daily Workflow
+
+Start: docker compose up -d
+
+Stop: docker compose down
+
+Rebuild (only if Dockerfile or requirements.txt changed): docker compose
+build docker compose up -d

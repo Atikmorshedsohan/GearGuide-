@@ -1,0 +1,253 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}GearGuide{% endblock %}</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              // Flat SaaS palette (Linear / Notion / Stripe style)
+              ink:    { 900: '#111827', 800: '#1f2937', 700: '#374151', 600: '#4b5563', 500: '#6b7280', 400: '#9ca3af' },
+              paper:  { 50: '#fafafa', 100: '#f4f4f5', 200: '#e5e7eb', 300: '#d4d4d8' },
+              sage:   { 50: '#f0f7f2', 100: '#e1efe5', 200: '#c7e0cf', 300: '#a3c9b1', 400: '#7aab8e', 500: '#5b8d70', 600: '#3f6b53' },
+            },
+            fontFamily: {
+              sans: ['"Inter"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+            borderRadius: {
+              'xl2': '14px',
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Alpine.js (and any page scripts that must register Alpine.data BEFORE Alpine scans) -->
+    {% block alpine_scripts %}
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    {% endblock %}
+
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      body { font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+      [x-cloak] { display: none !important; }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-full text-ink-900 bg-white">
+
+    <!-- Top nav: flat, white, thin gray border -->
+    <header class="border-b border-paper-200 bg-white">
+      <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+        <a href="{% url 'home' %}" class="flex items-center gap-2 font-semibold text-ink-900">
+          <span class="inline-flex w-7 h-7 items-center justify-center rounded-md bg-ink-900 text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+              <path d="M19.14 12.94a7.5 7.5 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.5 7.5 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.5 7.5 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.67 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7.5 7.5 0 0 0 0 1.88L2.79 14.16a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96a7.5 7.5 0 0 0 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.5 7.5 0 0 0 1.62-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>
+            </svg>
+          </span>
+          <span class="text-[15px] tracking-tight">GearGuide</span>
+        </a>
+
+        <div class="flex items-center gap-1 text-sm font-medium text-ink-600">
+          <a href="{% url 'home' %}"
+             class="px-3 py-1.5 rounded-md transition
+                    {% if request.resolver_match.url_name == 'home' %}
+                      text-ink-900 bg-paper-100
+                    {% else %}
+                      hover:text-ink-900 hover:bg-paper-50
+                    {% endif %}">
+             Devices
+          </a>
+          <a href="{% url 'compare_picker' %}"
+             class="px-3 py-1.5 rounded-md transition
+                    {% if request.resolver_match.url_name == 'compare_picker' %}
+                      text-ink-900 bg-paper-100
+                    {% else %}
+                      hover:text-ink-900 hover:bg-paper-50
+                    {% endif %}">
+             Compare
+          </a>
+          {% if user.is_authenticated and user.is_staff %}
+            <span class="ml-1 inline-flex items-center gap-2 rounded-full border border-paper-200 bg-paper-50 px-3 py-1 text-[13px] font-semibold text-ink-700">
+              <span class="inline-flex w-5 h-5 items-center justify-center rounded-full bg-ink-900 text-white text-[10px] font-semibold uppercase">
+                {{ user.get_username|slice:":1" }}
+              </span>
+              {{ user.get_username }}
+            </span>
+            <a href="/admin-logout/"
+               class="ml-1 px-3 py-1.5 rounded-md hover:text-ink-900 hover:bg-paper-50 transition">
+              Logout
+            </a>
+          {% else %}
+            <a href="/admin/"
+               class="ml-1 px-3 py-1.5 rounded-md hover:text-ink-900 hover:bg-paper-50 transition">
+              Login
+            </a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <!-- Flash messages -->
+    {% if messages %}
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        {% for message in messages %}
+          <div class="rounded-xl px-4 py-3 text-sm border
+                      {% if message.tags == 'error' %}bg-red-50 text-red-800 border-red-200
+                      {% elif message.tags == 'warning' %}bg-amber-50 text-amber-800 border-amber-200
+                      else %}bg-sage-50 text-sage-600 border-sage-200{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer: dark navy slab with a top newsletter strip and a 4-column link grid -->
+    <footer class="mt-20">
+
+        <!-- Newsletter strip: sits on top of the dark footer like a banner -->
+        <div class="relative overflow-hidden bg-sage-700">
+            <!-- Subtle decorative SVG pattern -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none"
+                 style="background-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22><path fill=%22%23ffffff%22 d=%22M40 4a36 36 0 1 1 0 72 36 36 0 0 1 0-72zm0 8a28 28 0 1 0 0 56 28 28 0 0 0 0-56z%22/></svg>'); background-size:80px;"></div>
+
+            <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6
+                        flex flex-col sm:flex-row items-center justify-between gap-4">
+                <h3 class="text-sm font-semibold uppercase tracking-[0.18em] text-white">
+                    Subscribe to our newsletter
+                </h3>
+                <form method="post" action="#" class="flex w-full sm:w-auto items-center gap-2">
+                    {% csrf_token %}
+                    <input type="email" name="email" placeholder="Enter your email address" required
+                           class="flex-1 sm:w-72 px-4 py-2.5 rounded-full bg-white text-sm text-ink-900
+                                  placeholder-ink-400 focus:outline-none focus:ring-2 focus:ring-sage-300" />
+                    <button type="submit"
+                            class="px-5 py-2.5 rounded-full bg-ink-900 text-white text-sm font-semibold
+                                   hover:bg-ink-800 transition">
+                        Subscribe
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main footer slab -->
+        <div class="bg-[#1f3a4d] text-paper-100">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+
+                <!-- 5-column grid: Brand+contact | ARCHIACT | SERVICES | EVENTS | FOLLOW -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-10">
+
+                    <!-- Brand + contact -->
+                    <div class="col-span-2 md:col-span-1">
+                        <a href="{% url 'home' %}" class="inline-flex items-center gap-2 text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8" class="w-6 h-6">
+                                <path d="M4 20 L12 4 L20 20 Z" />
+                                <path d="M8 20 L12 12 L16 20" />
+                            </svg>
+                            <span class="text-[15px] tracking-[0.25em] font-semibold uppercase">GearGuide</span>
+                        </a>
+                        <address class="not-italic mt-4 text-xs leading-5 text-paper-200">
+                            1014 Main St<br>
+                            Vancouver, BC V6B 2N4<br>
+                            <a href="mailto:hello@gearguide.dev" class="hover:text-white transition">hello@gearguide.dev</a>
+                        </address>
+                    </div>
+
+                    <!-- ARCHIACT column (mapped to: Devices, Compare, etc.) -->
+                    <div>
+                        <h4 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper-200">Devices</h4>
+                        <ul class="mt-4 space-y-2 text-sm">
+                            <li><a href="{% url 'home' %}" class="text-paper-100 hover:text-white transition">Browse all</a></li>
+                            <li><a href="{% url 'home' %}" class="text-paper-100 hover:text-white transition">Top picks</a></li>
+                            <li><a href="{% url 'home' %}" class="text-paper-100 hover:text-white transition">By brand</a></li>
+                            <li><a href="{% url 'home' %}" class="text-paper-100 hover:text-white transition">Latest</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- SERVICES column -->
+                    <div>
+                        <h4 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper-200">Compare</h4>
+                        <ul class="mt-4 space-y-2 text-sm">
+                            <li><a href="{% url 'compare_picker' %}" class="text-paper-100 hover:text-white transition">Two devices</a></li>
+                            <li><a href="{% url 'compare_picker' %}" class="text-paper-100 hover:text-white transition">By category</a></li>
+                            <li><a href="{% url 'compare_picker' %}" class="text-paper-100 hover:text-white transition">Verdict guide</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- EVENTS column -->
+                    <div>
+                        <h4 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper-200">Updates</h4>
+                        <ul class="mt-4 space-y-2 text-sm">
+                            <li><a href="#" class="text-paper-100 hover:text-white transition">Release radar</a></li>
+                            <li><a href="#" class="text-paper-100 hover:text-white transition">Game Jams</a></li>
+                            <li><a href="#" class="text-paper-100 hover:text-white transition">Changelog</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- FOLLOW column -->
+                    <div>
+                        <h4 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-paper-200">Follow</h4>
+                        <ul class="mt-4 flex items-center gap-3 text-paper-100">
+                            <li>
+                                <a href="#" aria-label="Twitter / X"
+                                   class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M18.244 2H21l-6.52 7.45L22 22h-6.844l-4.74-6.197L4.8 22H2l7.01-8.005L2 2h7.027l4.286 5.676L18.244 2zm-1.2 18h1.66L7.06 4H5.3l11.744 16z"/></svg>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" aria-label="Facebook"
+                                   class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M13 22v-8h2.7l.4-3.1H13V8.9c0-.9.3-1.5 1.6-1.5h1.7V4.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7v3.1h2.6V22h3.4z"/></svg>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" aria-label="YouTube"
+                                   class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M23 7.6s-.2-1.6-.9-2.3c-.8-.9-1.7-.9-2.2-1C16.7 4 12 4 12 4s-4.7 0-7.9.3c-.4.1-1.3.1-2.1 1C1.3 6 1.1 7.6 1.1 7.6S.9 9.4.9 11.2v1.6c0 1.8.2 3.6.2 3.6s.2 1.6.9 2.3c.8.9 1.9.9 2.4 1 1.7.2 7.6.3 7.6.3s4.7 0 7.9-.3c.4-.1 1.3-.1 2.2-1 .7-.7.9-2.3.9-2.3s.2-1.8.2-3.6v-1.6c0-1.8-.2-3.6-.2-3.6zM9.8 14.6V8.7l5.8 3-5.8 2.9z"/></svg>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" aria-label="GitHub"
+                                   class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
+                                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.1c-3.2.69-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.97 10.97 0 0 1 5.75 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.73.81 1.18 1.84 1.18 3.1 0 4.42-2.68 5.39-5.24 5.68.41.35.78 1.05.78 2.12v3.14c0 .31.21.68.79.56 4.57-1.52 7.86-5.83 7.86-10.91C23.5 5.65 18.35.5 12 .5z"/></svg>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Bottom legal row -->
+                <div class="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-paper-200">
+                    <ul class="flex items-center gap-5 uppercase tracking-[0.18em] font-semibold">
+                        <li><a href="#" class="hover:text-white transition">Terms &amp; Conditions</a></li>
+                        <li><a href="#" class="hover:text-white transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Sitemap</a></li>
+                    </ul>
+                    <p class="text-paper-200/80">
+                        Copyright © {% now "Y" %} GearGuide.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
