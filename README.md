@@ -1,4 +1,4 @@
-# 📱 Mobile Difference
+# Device Difference with AI recommendation
 
 **AI-powered side-by-side spec & price comparison for phones, tablets, laptops, watches, and headphones.**
 
